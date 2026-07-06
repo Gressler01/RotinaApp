@@ -11,7 +11,17 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Permita que o RotinaApp use sua localizacao para cadastrar e visualizar tarefas no mapa."
+          "locationWhenInUsePermission": "Permita que o RotinaApp use sua localização para cadastrar e visualizar tarefas no mapa.",
+          "locationAlwaysAndWhenInUsePermission": "Permita que o RotinaApp use sua localização em segundo plano para avisar quando você estiver perto de uma tarefa.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "task-proximity"
         }
       ]
     ],

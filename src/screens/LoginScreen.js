@@ -43,7 +43,7 @@ export default function LoginScreen({ navigation }) {
     if (!form.email.trim()) {
       nextErrors.email = 'Informe seu e-mail.';
     } else if (!validateEmail(form.email)) {
-      nextErrors.email = 'Digite um e-mail valido.';
+      nextErrors.email = 'Digite um e-mail válido.';
     }
 
     if (!form.password) {
@@ -63,9 +63,9 @@ export default function LoginScreen({ navigation }) {
 
     setLoading(true);
 
-    await setRememberSessionPreference(rememberMe);
-
     try {
+      await setRememberSessionPreference(rememberMe);
+
       const { error } = await supabase.auth.signInWithPassword({
         email: form.email.trim(),
         password: form.password,
@@ -107,7 +107,7 @@ export default function LoginScreen({ navigation }) {
                 autoComplete="email"
                 keyboardType="email-address"
                 onChangeText={(value) => updateField('email', value)}
-                placeholder="voce@email.com"
+                placeholder="seu@email.com"
                 placeholderTextColor="#8A94A6"
                 style={[styles.input, errors.email ? styles.inputError : null]}
                 value={form.email}
@@ -150,7 +150,7 @@ export default function LoginScreen({ navigation }) {
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Ainda nao tem conta?</Text>
+            <Text style={styles.footerText}>Ainda não tem conta?</Text>
             <Pressable onPress={() => navigation.navigate('Register')}>
               <Text style={styles.linkText}>Criar cadastro</Text>
             </Pressable>

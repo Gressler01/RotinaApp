@@ -52,7 +52,7 @@ export default function RegisterScreen({ navigation }) {
     if (!form.email.trim()) {
       nextErrors.email = 'Informe seu e-mail.';
     } else if (!validateEmail(form.email)) {
-      nextErrors.email = 'Digite um e-mail valido.';
+      nextErrors.email = 'Digite um e-mail válido.';
     }
 
     if (!form.password) {
@@ -64,7 +64,7 @@ export default function RegisterScreen({ navigation }) {
     if (!form.confirmPassword) {
       nextErrors.confirmPassword = 'Confirme sua senha.';
     } else if (form.confirmPassword !== form.password) {
-      nextErrors.confirmPassword = 'As senhas nao conferem.';
+      nextErrors.confirmPassword = 'As senhas não conferem.';
     }
 
     setErrors(nextErrors);
@@ -78,26 +78,30 @@ export default function RegisterScreen({ navigation }) {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
-      email: form.email.trim(),
-      password: form.password,
-      options: {
-        data: {
-          name: form.name.trim(),
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: form.email.trim(),
+        password: form.password,
+        options: {
+          data: {
+            name: form.name.trim(),
+          },
         },
-      },
-    });
+      });
 
-    setLoading(false);
+      if (error) {
+        Alert.alert('Erro ao cadastrar', error.message);
+        return;
+      }
 
-    if (error) {
+      Alert.alert('Cadastro realizado', 'Usuário criado com sucesso.', [
+        { text: 'Ir para login', onPress: () => navigation.navigate('Login') },
+      ]);
+    } catch (error) {
       Alert.alert('Erro ao cadastrar', error.message);
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    Alert.alert('Cadastro realizado', 'Usuario criado com sucesso.', [
-      { text: 'Ir para login', onPress: () => navigation.navigate('Login') },
-    ]);
   }
 
   return (
@@ -140,7 +144,7 @@ export default function RegisterScreen({ navigation }) {
                 autoComplete="email"
                 keyboardType="email-address"
                 onChangeText={(value) => updateField('email', value)}
-                placeholder="voce@email.com"
+                placeholder="seu@email.com"
                 placeholderTextColor="#8A94A6"
                 style={[styles.input, errors.email ? styles.inputError : null]}
                 value={form.email}
@@ -154,7 +158,7 @@ export default function RegisterScreen({ navigation }) {
                 autoCapitalize="none"
                 autoComplete="password-new"
                 onChangeText={(value) => updateField('password', value)}
-                placeholder="Minimo de 6 caracteres"
+                placeholder="Mínimo de 6 caracteres"
                 placeholderTextColor="#8A94A6"
                 secureTextEntry
                 style={[styles.input, errors.password ? styles.inputError : null]}
@@ -192,7 +196,7 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Ja tem conta?</Text>
+            <Text style={styles.footerText}>Já tem conta?</Text>
             <Pressable onPress={() => navigation.navigate('Login')}>
               <Text style={styles.linkText}>Entrar</Text>
             </Pressable>

@@ -13,6 +13,10 @@ import {
 } from 'react-native';
 
 import { listTasks } from '../lib/tasks';
+import {
+  enableTaskProximityNotifications,
+  syncTaskProximityGeofences,
+} from '../lib/proximityNotifications';
 
 const defaultRegion = {
   latitude: -23.55052,
@@ -27,27 +31,27 @@ const priorityColors = {
   baixa: '#26735D',
 };
 
+function hasValidCoordinates(task) {
+  return (
+    task.latitude !== null &&
+    task.latitude !== '' &&
+    task.longitude !== null &&
+    task.longitude !== '' &&
+    Number.isFinite(Number(task.latitude)) &&
+    Number.isFinite(Number(task.longitude))
+  );
+}
+
 export default function MapScreen() {
   const mapRef = useRef(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [mapReady, setMapReady] = useState(false);
   const [locationGranted, setLocationGranted] = useState(false);
+  const [proximityAlertsCount, setProximityAlertsCount] = useState(0);
   const [userLocation, setUserLocation] = useState(null);
 
-  const mappedTasks = useMemo(
-    () =>
-      tasks.filter(
-        (task) =>
-          task.latitude !== null &&
-          task.latitude !== '' &&
-          task.longitude !== null &&
-          task.longitude !== '' &&
-          Number.isFinite(Number(task.latitude)) &&
-          Number.isFinite(Number(task.longitude))
-      ),
-    [tasks]
-  );
+  const mappedTasks = useMemo(() => tasks.filter(hasValidCoordinates), [tasks]);
 
   const loadMapData = useCallback(async () => {
     setLoading(true);
@@ -63,8 +67,13 @@ export default function MapScreen() {
         return;
       }
 
-      setTasks(data || []);
+      const loadedTasks = data || [];
+
+      setTasks(loadedTasks);
       setLocationGranted(permission.status === 'granted');
+
+      const proximityResult = await syncTaskProximityGeofences(loadedTasks);
+      setProximityAlertsCount(proximityResult.count || 0);
 
       if (permission.status === 'granted') {
         const lastLocation = await Location.getLastKnownPositionAsync({ maxAge: 60000 });
@@ -102,7 +111,7 @@ export default function MapScreen() {
     if (coordinates.length > 1) {
       mapRef.current?.fitToCoordinates(coordinates, {
         animated: true,
-        edgePadding: { top: 80, right: 50, bottom: 160, left: 50 },
+        edgePadding: { top: 96, right: 50, bottom: 160, left: 50 },
       });
     } else if (coordinates.length === 1) {
       mapRef.current?.animateToRegion(
@@ -125,7 +134,7 @@ export default function MapScreen() {
 
       if (permission.status !== 'granted') {
         Alert.alert(
-          'Localizacao nao autorizada',
+          'Localização não autorizada',
           'Autorize o acesso para centralizar o mapa na sua posição.'
         );
         return;
@@ -140,12 +149,68 @@ export default function MapScreen() {
         longitude: location.coords.longitude,
       };
 
+      setUserLocation(coordinate);
       mapRef.current?.animateToRegion(
         { ...coordinate, latitudeDelta: 0.015, longitudeDelta: 0.015 },
         500
       );
     } catch (error) {
-      Alert.alert('Erro ao obter localizacao', error.message);
+      Alert.alert('Erro ao obter localização', error.message);
+    }
+  }
+
+  async function handleEnableProximityAlerts() {
+    try {
+      const result = await enableTaskProximityNotifications(tasks);
+
+      if (!result.granted && result.reason === 'notifications') {
+        Alert.alert(
+          'Notificações não autorizadas',
+          'Autorize as notificações para receber alertas quando estiver perto de uma tarefa.'
+        );
+        return;
+      }
+
+      if (!result.granted && result.reason === 'web') {
+        Alert.alert(
+          'Alertas indisponíveis',
+          'Os alertas de proximidade precisam ser testados em um celular com build do aplicativo.'
+        );
+        return;
+      }
+
+      if (!result.granted && result.reason?.includes('location')) {
+        Alert.alert(
+          'Localização em segundo plano não autorizada',
+          'Autorize a localização em segundo plano para o RotinaApp avisar quando você passar perto de uma tarefa.'
+        );
+        return;
+      }
+
+      if (result.reason === 'background-unavailable') {
+        Alert.alert(
+          'Alertas indisponíveis neste ambiente',
+          'A localização em segundo plano precisa de um build instalado no celular para monitorar tarefas quando o app não estiver aberto.'
+        );
+        return;
+      }
+
+      setProximityAlertsCount(result.count || 0);
+
+      if (!result.count) {
+        Alert.alert(
+          'Sem tarefas para monitorar',
+          'Cadastre tarefas pendentes com localização para ativar alertas de proximidade.'
+        );
+        return;
+      }
+
+      Alert.alert(
+        'Alertas ativados',
+        `Vou avisar quando você entrar em um raio de 200 metros de ${result.count} tarefa(s) pendente(s).`
+      );
+    } catch (error) {
+      Alert.alert('Erro ao ativar alertas', error.message);
     }
   }
 
@@ -153,16 +218,26 @@ export default function MapScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>Mapa de Tarefas</Text>
+          <View style={styles.headerInfo}>
+            <Text style={styles.title}>Mapa de tarefas</Text>
             <Text style={styles.subtitle}>
-              Aqui você visualiza as tarefas no mapa.
+              Visualize suas tarefas por localização e ative lembretes de proximidade.
             </Text>
           </View>
-          
-          <Pressable onPress={handleCenterOnUser} style={styles.locationButton}>
-            <Text style={styles.locationButtonText}>Localizar Usuário</Text>
-          </Pressable>
+
+          <View style={styles.actionsRow}>
+            <Pressable onPress={handleCenterOnUser} style={styles.locationButton}>
+              <Text style={styles.locationButtonText}>Minha localização</Text>
+            </Pressable>
+
+            <Pressable onPress={handleEnableProximityAlerts} style={styles.alertButton}>
+              <Text style={styles.alertButtonText}>
+                {proximityAlertsCount > 0
+                  ? `Alertas ativos (${proximityAlertsCount})`
+                  : 'Ativar alertas'}
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <MapView
@@ -178,7 +253,7 @@ export default function MapScreen() {
                 latitude: Number(task.latitude),
                 longitude: Number(task.longitude),
               }}
-              description={task.descricao || task.nome_local || 'Sem descricao'}
+              description={task.descricao || task.nome_local || 'Sem descrição'}
               key={task.id}
               pinColor={priorityColors[task.prioridade] || '#26735D'}
               title={task.titulo}
@@ -215,14 +290,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderBottomColor: '#D9E2EC',
     borderBottomWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 14,
+  },
+  headerInfo: {
+    gap: 3,
   },
   title: {
     color: '#1F2933',
@@ -232,17 +308,43 @@ const styles = StyleSheet.create({
   subtitle: {
     color: '#52606D',
     fontSize: 13,
-    marginTop: 3,
+    lineHeight: 18,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   locationButton: {
+    alignItems: 'center',
     borderColor: '#26735D',
     borderRadius: 8,
     borderWidth: 1,
+    flexGrow: 1,
+    justifyContent: 'center',
+    minHeight: 38,
+    minWidth: 148,
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
   locationButtonText: {
     color: '#26735D',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  alertButton: {
+    alignItems: 'center',
+    backgroundColor: '#26735D',
+    borderRadius: 8,
+    flexGrow: 1,
+    justifyContent: 'center',
+    minHeight: 38,
+    minWidth: 148,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  alertButtonText: {
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -258,7 +360,7 @@ const styles = StyleSheet.create({
     padding: 18,
     position: 'absolute',
     right: 24,
-    top: 96,
+    top: 132,
   },
   loadingText: {
     color: '#52606D',

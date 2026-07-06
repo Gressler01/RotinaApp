@@ -16,7 +16,7 @@ import { deleteTask, listTasks, updateTask } from '../lib/tasks';
 
 const priorityLabels = {
   alta: 'Alta',
-  media: 'Media',
+  media: 'Média',
   baixa: 'Baixa',
 };
 
@@ -29,7 +29,7 @@ const priorityColors = {
 const priorityFilters = [
   { label: 'Todas', value: 'todas' },
   { label: 'Alta', value: 'alta' },
-  { label: 'Media', value: 'media' },
+  { label: 'Média', value: 'media' },
   { label: 'Baixa', value: 'baixa' },
 ];
 
@@ -40,6 +40,14 @@ export default function HomeScreen({ navigation }) {
   const [deletingTaskId, setDeletingTaskId] = useState(null);
 
   const pendingCount = tasks.filter((task) => !task.concluida).length;
+  const completedCount = tasks.filter((task) => task.concluida).length;
+  const mappedCount = tasks.filter(
+    (task) =>
+      task.latitude !== null &&
+      task.latitude !== '' &&
+      task.longitude !== null &&
+      task.longitude !== ''
+  ).length;
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -128,7 +136,7 @@ export default function HomeScreen({ navigation }) {
             </Text>
           </View>
           <Text style={[styles.statusText, item.concluida ? styles.doneStatusText : null]}>
-            {item.concluida ? 'Concluida' : 'Pendente'}
+            {item.concluida ? 'Concluída' : 'Pendente'}
           </Text>
         </View>
 
@@ -144,7 +152,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.taskActions}>
           <Pressable onPress={() => handleToggleTaskStatus(item)} style={styles.completeButton}>
             <Text style={styles.completeButtonText}>
-              {item.concluida ? 'Marcar como pendente' : 'Marcar como concluida'}
+              {item.concluida ? 'Marcar como pendente' : 'Marcar como concluída'}
             </Text>
           </Pressable>
 
@@ -169,9 +177,8 @@ export default function HomeScreen({ navigation }) {
     return (
       <View>
         <View style={styles.header}>
-          {/* Aqui vai ficar a logo. */}
           <Text style={styles.appName}>RotinaApp</Text>
-          <Text style={styles.title}>Tela Principal</Text>
+          <Text style={styles.title}>Minhas tarefas</Text>
           <Text style={styles.subtitle}>
             Acompanhe suas tarefas cadastradas e os locais importantes da sua rotina.
           </Text>
@@ -179,10 +186,19 @@ export default function HomeScreen({ navigation }) {
 
         <View style={styles.summaryRow}>
           <View style={styles.summaryCard}>
-            <Text style={styles.summaryNumber}>{pendingCount} <Text style={styles.summaryLabel}>Tarefas pendentes</Text> </Text>
-            
+            <Text style={styles.summaryNumber}>{pendingCount}</Text>
+            <Text style={styles.summaryLabel}>Pendentes</Text>
           </View>
-          
+
+          <View style={styles.summaryCard}>
+            <Text style={styles.summaryNumber}>{completedCount}</Text>
+            <Text style={styles.summaryLabel}>Concluídas</Text>
+          </View>
+
+          <View style={styles.summaryCard}>
+            <Text style={styles.summaryNumber}>{mappedCount}</Text>
+            <Text style={styles.summaryLabel}>No mapa</Text>
+          </View>
         </View>
 
         <Text style={styles.sectionTitle}>Tarefas</Text>
@@ -223,7 +239,7 @@ export default function HomeScreen({ navigation }) {
     return (
       <View style={styles.emptyState}>
         <Text style={styles.emptyTitle}>Nenhuma tarefa cadastrada</Text>
-        <Text style={styles.emptyText}>Toque no botao + para criar sua primeira tarefa.</Text>
+        <Text style={styles.emptyText}>Toque no botão + para criar sua primeira tarefa.</Text>
       </View>
     );
   }
@@ -300,7 +316,7 @@ const styles = StyleSheet.create({
     flexBasis: 0,
     flexGrow: 1,
     minWidth: 0,
-    minHeight: 112,
+    minHeight: 92,
     padding: 16,
     justifyContent: 'center',
   },
@@ -324,6 +340,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   filterRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 8,
     marginBottom: 14,
@@ -335,6 +352,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     flex: 1,
+    minWidth: 70,
     minHeight: 38,
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -415,6 +433,7 @@ const styles = StyleSheet.create({
   taskActions: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 10,
     justifyContent: 'space-between',
     marginTop: 14,
   },
@@ -423,14 +442,17 @@ const styles = StyleSheet.create({
     borderColor: '#26735D',
     borderRadius: 8,
     borderWidth: 1,
+    flex: 1,
     justifyContent: 'center',
     minHeight: 38,
     paddingHorizontal: 12,
   },
   completeButtonText: {
     color: '#26735D',
+    flexShrink: 1,
     fontSize: 13,
     fontWeight: '800',
+    textAlign: 'center',
   },
   deleteButton: {
     alignItems: 'center',

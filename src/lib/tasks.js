@@ -11,7 +11,7 @@ async function getCurrentUserId() {
   }
 
   if (!user) {
-    throw new Error('Usuario nao autenticado.');
+    throw new Error('Usuário não autenticado.');
   }
 
   return user.id;

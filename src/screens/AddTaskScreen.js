@@ -18,7 +18,7 @@ import { createTask } from '../lib/tasks';
 
 const priorities = [
   { label: 'Alta', value: 'alta' },
-  { label: 'Media', value: 'media' },
+  { label: 'Média', value: 'media' },
   { label: 'Baixa', value: 'baixa' },
 ];
 
@@ -60,7 +60,7 @@ export default function AddTaskScreen({ navigation }) {
 
       if (status !== 'granted') {
         Alert.alert(
-          'Localizacao nao autorizada',
+          'Localização não autorizada',
           'Permita o acesso ou escolha manualmente um ponto no mapa.'
         );
         return;
@@ -80,7 +80,7 @@ export default function AddTaskScreen({ navigation }) {
         500
       );
     } catch (error) {
-      Alert.alert('Erro ao obter localizacao', error.message);
+      Alert.alert('Erro ao obter localização', error.message);
     } finally {
       setLoadingLocation(false);
     }
@@ -88,12 +88,12 @@ export default function AddTaskScreen({ navigation }) {
 
   async function handleSave() {
     if (!form.titulo.trim()) {
-      Alert.alert('Campo obrigatorio', 'Informe o titulo da tarefa.');
+      Alert.alert('Campo obrigatório', 'Informe o título da tarefa.');
       return;
     }
 
     if (!selectedLocation) {
-      Alert.alert('Local obrigatorio', 'Escolha um ponto no mapa para esta tarefa.');
+      Alert.alert('Local obrigatório', 'Escolha um ponto no mapa para esta tarefa.');
       return;
     }
 
@@ -139,7 +139,7 @@ export default function AddTaskScreen({ navigation }) {
 
           <View style={styles.form}>
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Titulo</Text>
+              <Text style={styles.label}>Título</Text>
               <TextInput
                 onChangeText={(value) => updateField('titulo', value)}
                 placeholder="Ex: Passar no mercado"
@@ -150,7 +150,7 @@ export default function AddTaskScreen({ navigation }) {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Descricao</Text>
+              <Text style={styles.label}>Descrição</Text>
               <TextInput
                 multiline
                 onChangeText={(value) => updateField('descricao', value)}
@@ -200,16 +200,16 @@ export default function AddTaskScreen({ navigation }) {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Localizacao da tarefa</Text>
+              <Text style={styles.label}>Localização da tarefa</Text>
               <Text style={styles.locationHint}>Toque no mapa para posicionar o marcador.</Text>
 
               <Pressable
                 disabled={loadingLocation}
                 onPress={handleUseCurrentLocation}
-                style={styles.locationButton}
+                style={[styles.locationButton, loadingLocation ? styles.buttonDisabled : null]}
               >
                 <Text style={styles.locationButtonText}>
-                  {loadingLocation ? 'Localizando...' : 'Usar minha localizacao'}
+                  {loadingLocation ? 'Localizando...' : 'Usar minha localização'}
                 </Text>
               </Pressable>
 

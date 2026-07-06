@@ -8,7 +8,12 @@ import AppTabs from './src/navigation/AppTabs';
 import AddTaskScreen from './src/screens/AddTaskScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
+import {
+  stopTaskProximityNotifications,
+  syncTaskProximityGeofences,
+} from './src/lib/proximityNotifications';
 import { supabase } from './src/lib/supabase';
+import { listTasks } from './src/lib/tasks';
 
 const Stack = createNativeStackNavigator();
 
@@ -31,6 +36,27 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) {
+      stopTaskProximityNotifications().catch(() => {});
+      return;
+    }
+
+    async function syncGeofences() {
+      try {
+        const { data, error } = await listTasks({ status: 'pendentes' });
+
+        if (!error) {
+          await syncTaskProximityGeofences(data || []);
+        }
+      } catch {
+        // Geofence syncing is best-effort and should not block app startup.
+      }
+    }
+
+    syncGeofences();
+  }, [session]);
 
   if (loadingSession) {
     return (
