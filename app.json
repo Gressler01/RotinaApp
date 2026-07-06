@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "RotinaApp",
+    "slug": "RotinaApp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que o RotinaApp use sua localização para cadastrar e visualizar tarefas no mapa.",
+          "locationAlwaysAndWhenInUsePermission": "Permita que o RotinaApp use sua localização em segundo plano para avisar quando você estiver perto de uma tarefa.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "task-proximity"
+        }
+      ]
+    ],
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Permita que o RotinaApp use sua localização para cadastrar e visualizar tarefas no mapa.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Permita que o RotinaApp use sua localização em segundo plano para avisar quando você estiver perto de uma tarefa.",
+        "NSLocationAlwaysUsageDescription": "Permita que o RotinaApp use sua localização em segundo plano para avisar quando você estiver perto de uma tarefa.",
+        "UIBackgroundModes": [
+          "location"
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5a3210d3-36ab-4923-9bf6-6722cdbfba20"
+      }
+    }
+  }
+}
