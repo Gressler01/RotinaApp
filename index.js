@@ -1,6 +1,5 @@
 import { registerRootComponent } from 'expo';
 
-import './src/lib/proximityNotifications';
 import App from './App';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
